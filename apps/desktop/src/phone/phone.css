@@ -1,0 +1,45 @@
+/* A phone is read from further away than a laptop, and 16px in a text box
+   keeps the browser from zooming in on it. */
+html.phone body {
+  font-size: 15.5px;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+html.phone,
+html.phone body,
+html.phone #root {
+  height: 100dvh;
+}
+html.phone textarea,
+html.phone input {
+  font-size: 16px;
+}
+html.phone button {
+  touch-action: manipulation;
+}
+html.phone .prose-claude pre {
+  font-size: 13.5px;
+}
+html.phone .prose-claude table {
+  display: block;
+  overflow-x: auto;
+}
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-bottom {
+  padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+}
+/* A new ask arrives where a thumb may already be on its way down, so its
+   buttons take no taps at first. */
+@keyframes arm {
+  from {
+    pointer-events: none;
+  }
+  to {
+    pointer-events: auto;
+  }
+}
+.arms {
+  animation: arm 0.7s step-end;
+}

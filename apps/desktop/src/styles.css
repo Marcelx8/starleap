@@ -1,0 +1,759 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/jetbrains-mono/400.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Switchboard: blue-graphite panels, lamps carry the state colors. */
+:root,
+[data-theme="dark"] {
+  --c-base: #1a1f2b;
+  --c-panel: #222838;
+  --c-raised: #2a3144;
+  --c-line: #323a4d;
+  --c-text: #e6e8ee;
+  --c-muted: #9099ae;
+  --c-run: #5cc8b0;
+  --c-wait: #f2b84b;
+  /* Amber for small words: dark enough to read on a light page. */
+  --c-wait-ink: #f2b84b;
+  --c-err: #e5655b;
+  /* Red and the accent for words: they still read on a raised panel or a tint. */
+  --c-err-ink: #ec7a70;
+  --c-accent: #8fb3ff;
+  --c-accent-ink: color-mix(in srgb, var(--c-accent) 70%, var(--c-text));
+  --c-wait-wash: rgba(242, 184, 75, 0.1);
+  --c-err-wash: rgba(229, 101, 91, 0.1);
+  /* Agent tiles. Shapes, never circles, so they don't read as lamps. */
+  --c-claude: #e3a36f;
+  --c-codex: #b4bcff;
+  --c-gemini: #79c3ea;
+  --c-local: #c7d36f;
+  /* Session colours: on rail bars, bubbles and chips. Kept clear of the lamp
+     colours (green, amber, red) and of the main session's blue. */
+  --s0: #b392f0;
+  --s1: #f08cb8;
+  --s2: #a5d86e;
+  --s3: #f5a97f;
+  --s4: #56d4dd;
+  --s5: #e6c76b;
+  --s6: #d98ce8;
+  --s7: #c9b28a;
+  /* The dot in a switch that is on. */
+  --c-knob: #ffffff;
+  --c-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --c-base: #eef0f4;
+  --c-panel: #ffffff;
+  --c-raised: #f5f6f9;
+  --c-line: #d7dbe4;
+  --c-text: #1c2230;
+  --c-muted: #5d667a;
+  --c-run: #23917a;
+  --c-wait: #b77806;
+  --c-wait-ink: #8f5c00;
+  --c-err: #c2392f;
+  --c-err-ink: #c2392f;
+  --c-accent: #2f5fd0;
+  --c-wait-wash: rgba(242, 184, 75, 0.16);
+  --c-err-wash: rgba(229, 101, 91, 0.1);
+  --c-claude: #b0612a;
+  --c-codex: #4b52c4;
+  --c-gemini: #1d7cab;
+  --c-local: #6f7a12;
+  --s0: #7a4fd0;
+  --s1: #c2417e;
+  --s2: #4d8a1f;
+  --s3: #c45e24;
+  --s4: #13848f;
+  --s5: #9a7a10;
+  --s6: #a43fb8;
+  --s7: #86704a;
+  --c-shadow: 0 18px 50px -14px rgba(28, 34, 48, 0.28);
+  color-scheme: light;
+}
+
+/* Colour themes. Each one changes the panels, the text and the accent, in dark
+   and in light. The lamps (green, amber, red) stay as they are, so "needs you"
+   looks the same in all of them. Where a session colour would look like the
+   theme's accent, that slot turns blue instead: the accent belongs to the main
+   session. scripts/themes.test.mjs checks the contrast and the colours. */
+
+/* Ink: black and white, with no colour of its own. */
+[data-theme="dark"][data-palette="ink"] {
+  --c-base: #121214;
+  --c-panel: #1c1c1e;
+  --c-raised: #272729;
+  --c-line: #323234;
+  --c-text: #e8e8e9;
+  --c-muted: #959597;
+  --c-accent: #e7e7eb;
+  --c-knob: #121214;
+}
+[data-theme="light"][data-palette="ink"] {
+  --c-base: #eeeef0;
+  --c-panel: #ffffff;
+  --c-raised: #f5f5f7;
+  --c-line: #d9d9dc;
+  --c-text: #212123;
+  --c-muted: #636365;
+  --c-accent: #26262a;
+}
+
+/* Tide: deep sea blue-green, cyan accent. */
+[data-theme="dark"][data-palette="tide"] {
+  --c-base: #0d1e26;
+  --c-panel: #142932;
+  --c-raised: #1a343f;
+  --c-line: #253f4a;
+  --c-text: #e0eaee;
+  --c-muted: #849da8;
+  --c-accent: #58cbef;
+  --s4: #8fb3ff;
+}
+[data-theme="light"][data-palette="tide"] {
+  --c-base: #e5f1f6;
+  --c-panel: #fcfefe;
+  --c-raised: #f0f7fa;
+  --c-line: #ccdce4;
+  --c-text: #11242d;
+  --c-muted: #4f6773;
+  --c-accent: #006f97;
+  --s4: #2f5fd0;
+}
+
+/* Heather: moorland green, heather purple accent. */
+[data-theme="dark"][data-palette="heather"] {
+  --c-base: #18201c;
+  --c-panel: #202a26;
+  --c-raised: #28352f;
+  --c-line: #34413a;
+  --c-text: #e4e9e7;
+  --c-muted: #909d97;
+  --c-accent: #c19eed;
+  --s0: #5f97f4;
+  --s6: #9ad0ff;
+}
+[data-theme="light"][data-palette="heather"] {
+  --c-base: #e9f1ed;
+  --c-panel: #fcfefd;
+  --c-raised: #f2f7f5;
+  --c-line: #d1dcd7;
+  --c-text: #1a241f;
+  --c-muted: #5a6761;
+  --c-accent: #7842b1;
+  --s0: #2f5fd0;
+  --s6: #3b4a78;
+}
+
+/* Plum: dark plum, pink accent. */
+[data-theme="dark"][data-palette="plum"] {
+  --c-base: #231722;
+  --c-panel: #2f202d;
+  --c-raised: #3c2a3a;
+  --c-line: #483646;
+  --c-text: #ede5ec;
+  --c-muted: #a593a3;
+  --c-accent: #f59ac5;
+  --s1: #8fb3ff;
+}
+[data-theme="light"][data-palette="plum"] {
+  --c-base: #f3ecf2;
+  --c-panel: #fefdfe;
+  --c-raised: #f9f4f8;
+  --c-line: #e0d5df;
+  --c-text: #2a1c28;
+  --c-muted: #6f5c6d;
+  --c-accent: #ab2f80;
+  --s1: #2f5fd0;
+}
+
+/* Walnut: warm brown, steel blue accent. */
+[data-theme="dark"][data-palette="walnut"] {
+  --c-base: #211a17;
+  --c-panel: #2c231f;
+  --c-raised: #372d27;
+  --c-line: #433833;
+  --c-text: #ece7e4;
+  --c-muted: #a0958f;
+  --c-accent: #90bce9;
+}
+[data-theme="light"][data-palette="walnut"] {
+  --c-base: #f3edea;
+  --c-panel: #fefdfd;
+  --c-raised: #f9f5f3;
+  --c-line: #e0d7d2;
+  --c-text: #281f1b;
+  --c-muted: #6b615b;
+  --c-accent: #2c5e8e;
+}
+
+/* The companion orb in each theme: its glass, and the colours for waiting, for
+   listening and answering, for thinking and for being off. It's dark glass in
+   light themes too. Green, amber and red are fixed, in orb/field.ts. */
+:root,
+[data-palette="switchboard"] {
+  --orb-idle: #96aad6;
+  --orb-live: #8fb3ff;
+  --orb-think: #b392f0;
+  --orb-rest: #8a93a8;
+  --orb-glass-1: #2b334a;
+  --orb-glass-2: #171c2b;
+  --orb-glass-3: #0c0f19;
+}
+[data-palette="ink"] {
+  --orb-idle: #a3a3a8;
+  --orb-live: #e4e6ee;
+  --orb-think: #a4b4d6;
+  --orb-rest: #8f8f94;
+  --orb-glass-1: #3a3a3e;
+  --orb-glass-2: #1d1d20;
+  --orb-glass-3: #0e0e10;
+}
+[data-palette="tide"] {
+  --orb-idle: #7fb2c6;
+  --orb-live: #58cbef;
+  --orb-think: #959bff;
+  --orb-rest: #7d929c;
+  --orb-glass-1: #1c4454;
+  --orb-glass-2: #0f2731;
+  --orb-glass-3: #08161d;
+}
+[data-palette="heather"] {
+  --orb-idle: #a9a0c4;
+  --orb-live: #c19eed;
+  --orb-think: #74a2f7;
+  --orb-rest: #8a9690;
+  --orb-glass-1: #2d4138;
+  --orb-glass-2: #18241f;
+  --orb-glass-3: #0c1411;
+}
+[data-palette="plum"] {
+  --orb-idle: #c79fb6;
+  --orb-live: #f59ac5;
+  --orb-think: #b392f0;
+  --orb-rest: #99869a;
+  --orb-glass-1: #4a2c45;
+  --orb-glass-2: #291826;
+  --orb-glass-3: #160c15;
+}
+[data-palette="walnut"] {
+  --orb-idle: #a8b4c0;
+  --orb-live: #90bce9;
+  --orb-think: #c0a2e0;
+  --orb-rest: #968b85;
+  --orb-glass-1: #47382f;
+  --orb-glass-2: #261d18;
+  --orb-glass-3: #140f0c;
+}
+
+@theme {
+  --color-base: var(--c-base);
+  --color-panel: var(--c-panel);
+  --color-raised: var(--c-raised);
+  --color-line: var(--c-line);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-run: var(--c-run);
+  --color-wait: var(--c-wait);
+  --color-wait-ink: var(--c-wait-ink);
+  --color-err: var(--c-err);
+  --color-err-ink: var(--c-err-ink);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-accent: var(--c-accent);
+  --color-wait-wash: var(--c-wait-wash);
+  --color-err-wash: var(--c-err-wash);
+  --color-claude: var(--c-claude);
+  --color-codex: var(--c-codex);
+  --color-gemini: var(--c-gemini);
+  --color-local: var(--c-local);
+  /* Rounder than Tailwind's defaults throughout. */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* The companion orb's window is see-through. */
+html.companion,
+html.companion body {
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--c-base);
+  color: var(--c-text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+/* A lamp: the one place the state colors live. */
+.lamp {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  flex: none;
+  background: var(--c-muted);
+  opacity: 0.55;
+}
+.lamp[data-state="running"],
+.lamp[data-state="starting"] {
+  background: var(--c-run);
+  opacity: 1;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-run) 22%, transparent);
+  animation: lamp 1.8s ease-in-out infinite;
+}
+.lamp[data-state="waiting"] {
+  background: var(--c-wait);
+  opacity: 1;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-wait) 28%, transparent);
+}
+.lamp[data-state="error"] {
+  background: var(--c-err);
+  opacity: 1;
+}
+/* A stage at work: a piece that keeps moving, so it never looks like 100%. */
+@keyframes working {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+.working {
+  animation: working 1.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .working {
+    animation: none;
+  }
+}
+
+@keyframes lamp {
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--c-run) 8%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lamp {
+    animation: none !important;
+  }
+}
+
+/* Agent tile: a small element-style symbol. */
+.mark {
+  --mark: var(--c-muted);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 7px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--mark);
+  background: color-mix(in srgb, var(--mark) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mark) 38%, transparent);
+}
+.mark[data-agent="claude"] { --mark: var(--c-claude); }
+.mark[data-agent="codex"] { --mark: var(--c-codex); }
+.mark[data-agent="gemini"] { --mark: var(--c-gemini); }
+.mark[data-agent="local"] { --mark: var(--c-local); }
+.mark[data-off="true"] { filter: grayscale(1); opacity: 0.55; }
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--c-line);
+  border-bottom-width: 2px;
+  background: var(--c-raised);
+  color: var(--c-text);
+}
+
+/* Dialogs grow in from the spot you clicked; the one motion in the app. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+}
+.rise { animation: rise 160ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
+}
+
+/* Markdown from Claude. */
+.prose-claude {
+  overflow-wrap: anywhere;
+}
+.prose-claude p,
+.prose-claude ul,
+.prose-claude ol,
+.prose-claude pre,
+.prose-claude table {
+  margin: 0 0 0.6em;
+}
+.prose-claude > :last-child {
+  margin-bottom: 0;
+}
+.prose-claude ul,
+.prose-claude ol {
+  padding-left: 1.3em;
+}
+.prose-claude ul {
+  list-style: disc;
+}
+.prose-claude ol {
+  list-style: decimal;
+}
+.prose-claude h1,
+.prose-claude h2,
+.prose-claude h3 {
+  font-weight: 600;
+  margin: 0.8em 0 0.4em;
+}
+.prose-claude code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--c-raised);
+  border-radius: 4px;
+  padding: 0.05em 0.3em;
+}
+.prose-claude pre {
+  background: var(--c-base);
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  padding: 0.7em 0.9em;
+  overflow-x: auto;
+}
+.prose-claude pre code {
+  background: none;
+  padding: 0;
+}
+.prose-claude a {
+  color: var(--c-accent);
+  text-decoration: underline;
+}
+.prose-claude table {
+  border-collapse: collapse;
+}
+.prose-claude th,
+.prose-claude td {
+  border: 1px solid var(--c-line);
+  padding: 0.25em 0.6em;
+}
+
+.xterm {
+  padding: 10px 0 0 12px;
+  height: 100%;
+}
+.xterm-viewport {
+  background: transparent !important;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--c-line);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* One select arrow everywhere, instead of each webview's own. */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a93a8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  padding-right: 28px !important;
+}
+
+/* Long chats: let the browser skip laying out rows that are off screen. */
+.row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
+}
+
+/* A session's reply, tinted with its colour. */
+.bubble {
+  /* --sc comes from the row, so the bubble wears its session's colour. */
+  background: color-mix(in srgb, var(--sc, var(--c-muted)) 9%, var(--c-panel));
+  border: 1px solid color-mix(in srgb, var(--sc, var(--c-muted)) 34%, var(--c-line));
+}
+.swatch {
+  background: var(--sc, var(--c-muted));
+}
+.tint {
+  background: color-mix(in srgb, var(--sc, var(--c-muted)) 12%, transparent);
+}
+
+/* Chart series: the reference categorical order, stepped per theme. */
+:root,
+[data-theme="dark"] {
+  --v1: #338ced; --v2: #e76624; --v3: #00a888; --v4: #d28e05;
+  --v5: #e24d8b; --v6: #0aac23; --v7: #9887ef; --v8: #eb6263;
+}
+[data-theme="light"] {
+  --v1: #257de0; --v2: #f47230; --v3: #00b894; --v4: #f2a600;
+  --v5: #ee7fac; --v6: #008a17; --v7: #6a4ce2; --v8: #ec4647;
+}
+
+/* Diagrams follow the theme through their own CSS variables. */
+.diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+.diagram[data-fit="false"] svg {
+  max-width: none;
+}
+
+/* Drag handles between the panels. */
+.resizer {
+  width: 7px;
+  margin: 0 -3px;
+  flex: none;
+  cursor: col-resize;
+  position: relative;
+  z-index: 5;
+  touch-action: none;
+}
+.resizer::after {
+  content: "";
+  position: absolute;
+  inset: 0 3px;
+  background: transparent;
+  transition: background 120ms;
+}
+.resizer:hover::after,
+.resizer:focus-visible::after,
+.resizer[data-dragging="true"]::after {
+  background: var(--c-accent);
+}
+.resizer:focus-visible {
+  outline: none;
+}
+
+/* The setting a search in Settings led to. */
+.found {
+  animation: found 1.6s ease-out;
+}
+@keyframes found {
+  from {
+    background: color-mix(in srgb, var(--c-accent) 18%, transparent);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--c-accent) 18%, transparent);
+    border-radius: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .found {
+    animation: none;
+    background: color-mix(in srgb, var(--c-accent) 14%, transparent);
+  }
+}
+
+/* ---- The Studio ---- */
+.doc-page .prose-claude h1 {
+  font-size: 1.7em;
+  line-height: 1.25;
+  margin-top: 0.4em;
+}
+.doc-page .prose-claude h2 {
+  font-size: 1.3em;
+  margin-top: 1.4em;
+}
+.doc-page .prose-claude h3 {
+  font-size: 1.1em;
+}
+.diff-add {
+  background: color-mix(in srgb, var(--c-run) 11%, transparent);
+}
+.diff-del {
+  background: color-mix(in srgb, var(--c-err) 11%, transparent);
+}
+.diff-part {
+  color: inherit;
+  border-radius: 2px;
+}
+.diff-add .diff-part {
+  background: color-mix(in srgb, var(--c-run) 32%, transparent);
+}
+.diff-del .diff-part {
+  background: color-mix(in srgb, var(--c-err) 32%, transparent);
+}
+
+/* Sliders in the theme's colour. */
+input[type="range"] {
+  accent-color: var(--c-accent);
+}
+
+/* ---- The home screen ---- */
+/* One shelf, with the example things standing on the same line. */
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  border-radius: 14px;
+  overflow: hidden;
+  --tall: 132px;
+}
+.shelf > section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.shelf-top {
+  height: calc(var(--tall) + 26px);
+  padding: 20px 14px 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* The board itself. */
+  border-bottom: 6px solid var(--c-raised);
+  box-shadow: 0 1px 0 var(--c-line);
+  background: linear-gradient(to top, color-mix(in srgb, var(--c-text) 5%, transparent), transparent 38%);
+}
+.shelf-say {
+  flex: 1;
+  padding: 14px 14px 18px;
+}
+.shelf-thing {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: var(--tall);
+  width: 100%;
+  max-width: 190px;
+  transition: transform 160ms ease-out;
+}
+.shelf-thing:not(:disabled):hover {
+  transform: translateY(-3px);
+}
+.beatbox {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  background: var(--c-base);
+  border: 1px solid var(--c-line);
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  overflow: hidden;
+}
+.beatbox > svg {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 6px 6px 0;
+}
+.beatbox-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.painting {
+  height: 88%;
+  width: 100%;
+  padding: 6px;
+  background: color-mix(in srgb, var(--c-claude) 55%, #4a3220);
+  border-radius: 3px;
+  box-shadow: 0 -1px 0 color-mix(in srgb, #fff 22%, transparent) inset, 0 1px 0 color-mix(in srgb, #fff 30%, transparent) inset;
+}
+.painting > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.mini-page,
+.mini-diff {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--c-base);
+  border: 1px solid var(--c-line);
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  overflow: hidden;
+}
+.mini-page {
+  background: var(--c-panel);
+}
+.mini-page i {
+  display: block;
+}
+.mini-diff {
+  height: 82%;
+  justify-content: center;
+  text-align: left;
+  font: 11px/1.75 "JetBrains Mono", monospace;
+}
+.shelf[data-low] {
+  --tall: 92px;
+}
+.shelf[data-low] .mini-page .grid,
+.shelf[data-low] .mini-diff > :first-child {
+  display: none;
+}
+.shelf[data-low] .mini-diff {
+  height: 100%;
+}
+/* Sound, 3D and pictures first, pages and code under them. */
+@container home (min-width: 560px) {
+  .shelf {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .shelf > section {
+    grid-column: span 2;
+  }
+  .shelf > section:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+@container home (min-width: 860px) {
+  .shelf {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .shelf > section:nth-child(n) {
+    grid-column: span 1;
+  }
+}
+@media (min-height: 800px) {
+  .shelf:not([data-low]) {
+    --tall: 164px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf-thing {
+    transition: none;
+  }
+}
