@@ -17,6 +17,7 @@ export function ScreenDialog() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    api.usage("screen", "opened");
     api
       .listWindows()
       .then(setWindows)

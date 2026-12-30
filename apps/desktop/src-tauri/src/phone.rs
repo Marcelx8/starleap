@@ -24,6 +24,7 @@
 
 use crate::phone_card::{card, hex, reveal, Ask, Card};
 use crate::phone_net::{where_am_i, who, Now, Trouble, Way};
+use crate::usage::{self, Kind, Part};
 use crate::{chat, mcp, Core};
 use agent_store::Task;
 use serde::{Deserialize, Serialize};
@@ -538,6 +539,10 @@ fn answer(app: &AppHandle, p: &Phone, turn: u64, req: &mut Request) -> Reply {
                     .unwrap_or(0)
             };
             let seen = num("v");
+            // The page asks from nothing once, when it opens.
+            if (seen, num("l")) == (0, 0) {
+                usage::count(app, Part::Phone, Kind::Opened);
+            }
             let mut v = p.bell.now();
             if v == seen {
                 v = p.bell.after(seen, WAIT);
@@ -560,7 +565,13 @@ fn answer(app: &AppHandle, p: &Phone, turn: u64, req: &mut Request) -> Reply {
         _ => return no(404, ""),
     };
     match out {
-        Ok(()) => say(200, json!({ "ok": true })),
+        Ok(()) => {
+            // A message was counted where it was said.
+            if path != "/api/send" {
+                usage::used(app, Part::Phone);
+            }
+            say(200, json!({ "ok": true }))
+        }
         Err(why) => no(409, &why),
     }
 }

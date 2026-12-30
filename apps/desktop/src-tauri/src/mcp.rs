@@ -14,6 +14,7 @@
 
 use crate::APP;
 use crate::chat::{self, send_text};
+use crate::usage::{used, Part};
 use crate::{Core, CoreState};
 use agent_cc::{Agent, Backend, Mode, TurnResult};
 use agent_store::{NewTask, Task};
@@ -848,7 +849,10 @@ pub(crate) fn call(
                 return Ok("The address is filled in on the Design tab. The user presses Read there; call this again without an address once they have.".into());
             }
             match showing.next(before, std::time::Duration::from_secs(8)) {
-                Some(text) => Ok(fence(&text)),
+                Some(text) => {
+                    used(app, Part::Design);
+                    Ok(fence(&text))
+                }
                 None => Err("The Design tab didn't answer in time. It may still be reading a large project; try once more in a moment.".into()),
             }
         }
@@ -873,6 +877,7 @@ pub(crate) fn call(
             };
             let within = args["within"].as_u64().map(|n| n as u32);
             let look = crate::hands::look(crate::hands::Target { window, within })?;
+            used(app, Part::Screen);
             Ok(crate::hands::for_model(&look))
         }
         "act_on_screen" => {
@@ -919,6 +924,7 @@ pub(crate) fn call(
             crate::hands::set_app(app);
             let every = s.screen_ask == agent_store::ScreenAsk::Every;
             let r = crate::hands::act(&act, crate::hands::Who::Session { app, every })?;
+            used(app, Part::Screen);
             let mut out = crate::hands::result_for_model(&r);
             if let Some(rt) = r.routine.clone() {
                 if core.settings().screen_routines {

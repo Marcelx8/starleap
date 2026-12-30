@@ -55,6 +55,7 @@ export function MethodsDialog({ at }: { at: MethodsAt }) {
       .then(setMethods)
       .catch((e) => setError(String(e)));
   useEffect(() => void load(), [folder]);
+  useEffect(() => api.usage("methods", "opened"), []);
   // The main session can save one while this is open.
   useEffect(() => {
     const f = () => void load();

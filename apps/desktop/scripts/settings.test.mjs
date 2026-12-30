@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { findSettings, SECTIONS, SETTINGS, startOf } from "../src/components/settingsIndex.ts";
 
-const FILES = ["SettingsDialog", "VoiceSettings", "CommandSettings", "PhoneSettings", "Teach"];
+const FILES = ["SettingsDialog", "VoiceSettings", "CommandSettings", "PhoneSettings", "Teach", "UsageSettings"];
 
 /** The names given to the setting rows in the code. */
 function onScreen() {

@@ -40,6 +40,7 @@ export function BuilderDialog({ at }: { at: BuildAt }) {
 
   const load = () => api.buildersList(taskId).then(setOwn, fail);
   useEffect(() => void load(), [taskId]);
+  useEffect(() => api.usage("threeD", "opened"), []);
 
   if (!task) return null;
   const mine = own.find((b) => keyOf(b) === picked);
@@ -189,6 +190,7 @@ function Make({ at, builder, own, claude, agent, onEdit, onDelete, onError }: Ma
   const copy = async (as: string, text: string) => {
     const path = await api.studioNew(taskId, as, makes!, text);
     openFile({ taskId, path, name: nameOf(path) }, { taskId });
+    api.usage("threeD", "used");
     return path;
   };
   const ask = () =>
@@ -197,6 +199,7 @@ function Make({ at, builder, own, claude, agent, onEdit, onDelete, onError }: Ma
       const start = own?.start.trim() || (claude ? "" : STARTERS.find((s) => s.makes === makes)!.text);
       const file = start ? await copy(name.trim() || own?.name || "new", start) : undefined;
       addToBox(taskId, askFor({ makes: makes!, words, name, pictures: drawings.length, file, own, skill: claude }), drawings);
+      if (!file) api.usage("threeD", "used");
       delete kept.words[key];
       focusBox();
     });

@@ -16,6 +16,7 @@
 //! events (down and up).
 
 use crate::APP;
+use crate::usage::{used, Part};
 use crate::voice_engine::Engine;
 use nnnoiseless::DenoiseState;
 use serde::Serialize;
@@ -442,10 +443,11 @@ pub async fn listen_finish(
             started.elapsed().as_millis()
         ),
     );
-    Ok(Heard {
-        text: crate::voice::tidy(text?.trim()),
-        heard,
-    })
+    let text = crate::voice::tidy(text?.trim());
+    if !text.is_empty() {
+        used(&app, Part::Voice);
+    }
+    Ok(Heard { text, heard })
 }
 
 #[tauri::command]

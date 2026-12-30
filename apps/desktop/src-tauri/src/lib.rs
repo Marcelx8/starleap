@@ -57,6 +57,7 @@ mod spot;
 mod studio;
 mod style;
 mod teach;
+mod usage;
 mod voice;
 mod voice_engine;
 mod wake_spot;
@@ -207,7 +208,10 @@ impl Core {
 }
 
 #[tauri::command]
-fn app_info(core: CoreState<'_>) -> Value {
+fn app_info(core: CoreState<'_>, zone: Option<i32>) -> Value {
+    if let Some(z) = zone {
+        usage::set_zone(z);
+    }
     let store = core.store.lock().unwrap();
     json!({ "build": BUILD, "dataDir": store.dir(), "os": std::env::consts::OS, "recovered": store.recovered() })
 }
@@ -1068,6 +1072,9 @@ pub fn run() {
             local::local_info,
             voice::voice_status,
             voice::tts_speak,
+            usage::usage_count,
+            usage::usage_read,
+            usage::usage_clear,
             voice::tts_prepare,
             voice::stt_transcribe,
             voice::voice_download,

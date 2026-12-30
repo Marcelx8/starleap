@@ -1,6 +1,7 @@
 //! Chat mode: headless Claude Code sessions with permission asks in the app.
 
 use crate::phone_card::must_ask;
+use crate::usage::{used, Part};
 use crate::{carry, lean, spec_for, Core, CoreState};
 use agent_cc::{Agent, ChatSession, Incoming, Mode, PermissionRequest, SessionEvent};
 use agent_core::tools::{verdict, Verdict};
@@ -916,6 +917,11 @@ pub fn say(
     }
     crate::methods::before_talk(app, core, task_id);
     send_content(app, core, task_id, &sent, blocks, entry)?;
+    let to_main = core.task(task_id).is_ok_and(|t| t.role.as_deref() == Some("main"));
+    used(app, if to_main { Part::Main } else { Part::Sessions });
+    if from_phone.is_some() {
+        used(app, Part::Phone);
+    }
     crate::methods::talked_to(app, core, task_id);
     if let Some(ts) = thanks {
         core.record(

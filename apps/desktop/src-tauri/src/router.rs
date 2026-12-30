@@ -138,12 +138,17 @@ pub struct Routed {
 
 #[tauri::command]
 pub async fn route_command(
+    app: tauri::AppHandle,
     text: String,
     current: Option<String>,
     companion: Option<bool>,
     core: State<'_, Arc<Core>>,
 ) -> Result<Routed, String> {
     let companion = companion.unwrap_or(false);
+    // What the push-to-talk key hears was counted when it was typed out.
+    if companion {
+        crate::usage::used(&app, crate::usage::Part::Voice);
+    }
     let (tasks, heard, routines): (Vec<Task>, BTreeMap<String, String>, Vec<String>) = {
         let store = core.store.lock().unwrap();
         (

@@ -55,8 +55,8 @@ interface State {
   railOpen: boolean;
   connections: Connections | null;
   checkingConnections: boolean;
-  /** The Studio beside the chat, and what each session last had open in it. */
-  studio: { open: boolean; full: boolean; at: Record<string, StudioAt> };
+  /** The Studio beside the chat, and what each session last had open in it. `auto`: a session put it there, not you. */
+  studio: { open: boolean; auto?: boolean; full: boolean; at: Record<string, StudioAt> };
   /** What happened across all sessions, newest last. */
   /** Methods at work, and the ones that finished. */
   runs: Record<string, Run>;
@@ -394,19 +394,19 @@ export function toggleRail(open?: boolean) {
 }
 
 /** Open the Studio on something, for the session it belongs to or the one you're in. */
-export function openStudio(at?: Partial<StudioAt>, opts: { full?: boolean; taskId?: string } = {}) {
+export function openStudio(at?: Partial<StudioAt>, opts: { full?: boolean; taskId?: string; auto?: boolean } = {}) {
   const id = opts.taskId ?? state.selected;
   if (!id) return;
   set((s) => {
     const was = s.studio.at[id] ?? { tab: "files" as const };
     // One thing at a time: a file, a snippet or a few takes.
     const next = at && ("file" in at || "snippet" in at || "takes" in at) ? { file: null, snippet: null, takes: null } : at?.design ? { designOf: at.design.taskId } : {};
-    return { studio: { open: true, full: opts.full ?? s.studio.full, at: { ...s.studio.at, [id]: { ...was, ...next, ...at } } } };
+    return { studio: { open: true, auto: opts.auto, full: opts.full ?? s.studio.full, at: { ...s.studio.at, [id]: { ...was, ...next, ...at } } } };
   });
 }
-export const openFile = (file: StudioFile, opts?: { full?: boolean; taskId?: string }) => openStudio({ tab: "files", file }, opts);
+export const openFile = (file: StudioFile, opts?: { full?: boolean; taskId?: string; auto?: boolean }) => openStudio({ tab: "files", file }, opts);
 /** Something a reply points at: a file of that session, or a page of a dev server. */
-export function openShown(taskId: string, what: Shown, opts?: { full?: boolean; taskId?: string }) {
+export function openShown(taskId: string, what: Shown, opts?: { full?: boolean; taskId?: string; auto?: boolean }) {
   if ("path" in what && isDesign(what.path)) return openStudio({ tab: "design", design: { taskId, path: what.path } }, { taskId, ...opts });
   if ("site" in what) openStudio({ tab: "site", site: what.site }, { taskId, ...opts });
   else openFile({ taskId, path: what.path, name: nameOf(what.path) }, { taskId, ...opts });
@@ -428,7 +428,7 @@ async function showNew(taskId: string, lines: string[]) {
   const now = at[taskId];
   // Mid-review, or choosing between takes: the card under the reply waits.
   if (state.selected !== taskId || (open && (full || now?.takes || now?.tab === "changes"))) return;
-  openShown(taskId, what);
+  openShown(taskId, what, { auto: true });
 }
 /** A character or a scene a session is writing, by the call that writes it. Once it's in, the session gets a picture of it. */
 const writing = new Map<string, string>();
@@ -678,8 +678,8 @@ async function start() {
       const at = state.selected ?? taskId;
       // From the home screen, the session it belongs to comes up with it.
       if (!state.selected) void selectTask(taskId);
-      if (design) return openStudio({ tab: "design", design: { ...design, taskId } }, { taskId: at });
-      openShown(taskId, site ? { site } : { path: path ?? "" }, { taskId: at });
+      if (design) return openStudio({ tab: "design", design: { ...design, taskId } }, { taskId: at, auto: true });
+      openShown(taskId, site ? { site } : { path: path ?? "" }, { taskId: at, auto: true });
     }),
     on<{ taskId: string; text: string }>("task-delta", ({ taskId, text }) => queueDelta(taskId, text)),
     on<{ taskId: string }>("task-delta-reset", ({ taskId }) => {

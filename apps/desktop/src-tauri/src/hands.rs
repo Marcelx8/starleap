@@ -20,6 +20,7 @@
 use crate::APP as NAME;
 use crate::capture::Rect;
 use crate::spot::{Aimed, Spot, Verdict, View};
+use crate::usage::{used, Part};
 use serde::{Deserialize, Serialize};
 
 /// Controls in one list, at most.
@@ -373,10 +374,18 @@ pub fn find_window(words: &str) -> Result<i64, String> {
 }
 
 #[tauri::command]
-pub async fn screen_look(window: Option<i64>, within: Option<u32>) -> Result<Look, String> {
-    tauri::async_runtime::spawn_blocking(move || look(Target { window, within }))
+pub async fn screen_look(
+    app: tauri::AppHandle,
+    window: Option<i64>,
+    within: Option<u32>,
+) -> Result<Look, String> {
+    let r = tauri::async_runtime::spawn_blocking(move || look(Target { window, within }))
         .await
-        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())?;
+    if r.is_ok() {
+        used(&app, Part::Screen);
+    }
+    r
 }
 
 // ---------------------------------------------------------------------------
@@ -2474,9 +2483,13 @@ pub async fn screen_act(
     confirmed: bool,
 ) -> Result<ActResult, String> {
     set_app(&app);
-    tauri::async_runtime::spawn_blocking(move || self::act(&act, Who::Panel { confirmed }))
+    let r = tauri::async_runtime::spawn_blocking(move || self::act(&act, Who::Panel { confirmed }))
         .await
-        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())?;
+    if r.is_ok() {
+        used(&app, Part::Screen);
+    }
+    r
 }
 
 /// The window an instant command is about.
@@ -2605,6 +2618,7 @@ pub async fn screen_replay(
         .await
         .map_err(|e| e.to_string())??;
     if r.done {
+        used(&app, Part::Screen);
         let _ = core.store.lock().unwrap().routine_ran(&said);
         return Ok(Replayed {
             done: true,

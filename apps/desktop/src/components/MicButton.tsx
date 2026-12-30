@@ -70,8 +70,10 @@ export function MicButton({
         return;
       }
       const text = await api.sttTranscribe(wav);
-      if (text.trim()) onText(text.trim());
-      else onError("Whisper didn't hear any words.");
+      if (text.trim()) {
+        onText(text.trim());
+        api.usage("voice", "used");
+      } else onError("Whisper didn't hear any words.");
     } catch (e) {
       onError(String(e));
     } finally {

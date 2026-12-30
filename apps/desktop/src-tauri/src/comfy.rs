@@ -891,6 +891,7 @@ async fn start(app: &AppHandle, core: &Arc<Core>, s: Start) -> Result<Run, Strin
     let stop = Arc::new(AtomicBool::new(false));
     app.state::<Comfy>().put(run.clone(), stop.clone());
     let _ = app.emit("comfy-run", &run);
+    crate::usage::used(app, crate::usage::Part::Comfy);
     let (app, core, shown) = (app.clone(), core.clone(), run.clone());
     tauri::async_runtime::spawn(async move {
         let flow = s.flow.clone();

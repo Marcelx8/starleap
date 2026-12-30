@@ -1,4 +1,5 @@
 import { Loader2, Pause, Play, RotateCcw, Square, Volume2 } from "lucide-react";
+import { api } from "../api";
 import { clearVoiceError, pause, play, resume, stop, usePlayerFor } from "../voice";
 import { needModel } from "../voiceModels";
 import { ModelOffer } from "./ModelOffer";
@@ -17,7 +18,7 @@ export function VoiceButtons({ id, text, always }: { id: string; text: string; a
     >
       <span className="mx-1 h-4 w-px bg-line" aria-hidden />
       {!active && (
-        <button className={btn} title="Read aloud" aria-label="Read aloud" onClick={() => void play(id, text)}>
+        <button className={btn} title="Read aloud" aria-label="Read aloud" onClick={() => (void play(id, text), api.usage("voice", "used"))}>
           <Volume2 className="size-4" />
         </button>
       )}

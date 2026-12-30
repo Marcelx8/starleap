@@ -325,6 +325,10 @@ pub struct Settings {
     /// The user's own private windows: a site, an app or part of a title each.
     #[serde(default)]
     pub private_list: Vec<String>,
+    /// Count how often each part of the app is opened and used, on this
+    /// computer only.
+    #[serde(default = "yes")]
+    pub count_use: bool,
 }
 
 /// When a screen action asks the user before it happens.
@@ -577,6 +581,7 @@ impl Default for Settings {
             screen_ask: ScreenAsk::default(),
             hide_private: true,
             private_list: Vec::new(),
+            count_use: true,
         }
     }
 }
@@ -1594,6 +1599,17 @@ mod tests {
         o.remove("privateList").unwrap();
         let s: Settings = serde_json::from_value(old).unwrap();
         assert!(s.hide_private && s.private_list.is_empty());
+    }
+
+    #[test]
+    fn older_settings_count_use_and_off_stays_off() {
+        let mut old = serde_json::to_value(Settings::default()).unwrap();
+        old.as_object_mut().unwrap().remove("countUse").unwrap();
+        let s: Settings = serde_json::from_value(old.clone()).unwrap();
+        assert!(s.count_use);
+        old["countUse"] = false.into();
+        let s: Settings = serde_json::from_value(old).unwrap();
+        assert!(!s.count_use);
     }
 
     #[test]

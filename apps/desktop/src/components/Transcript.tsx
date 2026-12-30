@@ -442,7 +442,9 @@ export function Transcript({
     const ts = entries[last.i]?.ts;
     if (ts == null || ts < openedAt.current) return;
     const { body } = parseReply(last.text, false);
-    if (body) void play(`${task.id}:${ts}`, body);
+    if (!body) return;
+    void play(`${task.id}:${ts}`, body);
+    api.usage("voice", "used");
   }, [active, autoRead, items, entries, task.id]);
   // Sent, and nothing back yet: say so, so a slow start doesn't look stuck.
   const lastItem = items[items.length - 1];

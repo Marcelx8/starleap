@@ -1,4 +1,5 @@
 import type { Kind } from "./studio";
+import type { Count, Days, Part } from "./usage";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { Heard } from "./correction";
@@ -350,6 +351,8 @@ export interface Settings {
   screenPlanner: boolean;
   /** Which screen actions show a card first. */
   screenAsk: "every" | "risky";
+  /** Count how often each part is opened and used, on this computer only. */
+  countUse: boolean;
   /** Keep banks, password managers, private browsing and `privateList` from the AI. */
   hidePrivate: boolean;
   /** The user's own private windows: a site, an app or part of a title each. */
@@ -859,7 +862,11 @@ export interface PhoneCode {
 }
 
 export const api = {
-  appInfo: () => invoke<{ build: string; dataDir: string; os: string; recovered?: string[] }>("app_info"),
+  appInfo: () => invoke<{ build: string; dataDir: string; os: string; recovered?: string[] }>("app_info", { zone: new Date().getTimezoneOffset() }),
+  /** Count one opening or use of a part, for Settings, About. */
+  usage: (part: Part, kind: keyof Count) => void invoke("usage_count", { part, kind }).catch(() => {}),
+  usageRead: () => invoke<{ today: number; days: Days }>("usage_read"),
+  usageClear: () => invoke<void>("usage_clear"),
   listTasks: () => invoke<Task[]>("list_tasks"),
   voiceStatus: () => invoke<VoiceStatus>("voice_status"),
   ttsPrepare: (text: string) => invoke<Sentence[]>("tts_prepare", { text }),

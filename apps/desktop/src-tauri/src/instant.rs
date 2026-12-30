@@ -277,7 +277,11 @@ pub async fn screen_instant(
         if what.is_sound() {
             crate::hands::sound(what)
         } else {
-            crate::hands::instant(&app, what)
+            let r = crate::hands::instant(&app, what);
+            if r.is_ok() {
+                crate::usage::used(&app, crate::usage::Part::Screen);
+            }
+            r
         }
     })
     .await

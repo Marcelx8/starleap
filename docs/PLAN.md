@@ -352,6 +352,11 @@ Added on 2026-12-13: a Rust app that runs several Claude Code tasks side by side
   - *Where it's checked:* where something leaves for the AI or happens for it: `find_window`, a look (before and after the walk), every action on the window, a picture (before, and after it stood still), the click itself. Matching a spoken name on this computer and the user's own voice scrolling aren't checked.
   - *Not covered:* pictures the user pastes, a session's own screenshot through the shell, a background tab's name, a form inside an ordinary page, a bank that isn't on the list.
   - *Not checked:* any of it in a real browser on Windows. Address reading is the part to try first.
+- **Round 27, a private usage count (Dec 29, `feat/usage-count`):** the first step of slimming the app down. It counts which parts are opened and which are really used, so later steps can hide or drop the rest on numbers.
+  - *What's kept* (`usage.rs`): a day, a part and two numbers, for 90 days, in `usage.json`. Eleven parts: main session, other sessions, Studio, methods, screen control, voice, 3D, ComfyUI, design view, phone page and beats. On by default, with a switch, a table and a clear button in Settings > About.
+  - *Where it counts:* in Rust where the work happens (a message sent, a run started, a look or an action done, words heard), and on the front end only for what Rust can't see (a dialog or a Studio tab opened, the first click or key in what's showing).
+  - *Opened isn't used:* what a session puts in the Studio by itself counts as neither until it's touched. The main session, other sessions and voice have no "opened", since they're there from the start.
+  - *Not checked:* the counts for voice, the phone page, ComfyUI and screen actions on a real Windows computer.
 
 ## Testing
 

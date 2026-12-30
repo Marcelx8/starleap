@@ -1813,6 +1813,7 @@ pub fn start(
         let _ = app.emit("run-deleted", json!({ "id": id }));
         return Err(e);
     }
+    crate::usage::used(app, crate::usage::Part::Methods);
     get(core, &id)
 }
 

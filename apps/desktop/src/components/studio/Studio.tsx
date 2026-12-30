@@ -10,6 +10,7 @@ import { Resizer, useStoredWidth } from "../Panels";
 import { Diagram, Md } from "../Rich";
 import { Button, IconButton, Segments } from "../ui";
 import { ChangesTab } from "./Changes";
+import { useCounted } from "./counted";
 import { FilesTab } from "./Files";
 import { Markup } from "./Markup";
 import { focusBox, KindIcon, Menu, StudioContext, toBox, useFile, useStudio, type Shot } from "./parts";
@@ -165,6 +166,7 @@ export function Studio({ task }: { task: Task }) {
   const full = useApp((s) => s.studio.full);
   const over = useApp((s) => s.narrow);
   const designOf = useApp((s) => s.tasks[at.designOf ?? ""]) ?? task;
+  const counted = useCounted(task.id, at);
   const [width, setWidth, initial] = useStoredWidth("studio", 560, 400, 1600);
   const [shot, setShot] = useState<Shot | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -229,23 +231,25 @@ export function Studio({ task }: { task: Task }) {
           </p>
         )}
         <StudioContext.Provider value={ctx}>
-          {at.tab === "changes" ? (
-            <ChangesTab key={task.id} task={task} />
-          ) : at.tab === "site" ? (
-            <SiteTab key={task.id} task={task} />
-          ) : at.tab === "design" ? (
-            <Suspense fallback={<p className="p-4 text-[13px] text-muted">Opening…</p>}>
-              <DesignTab key={`${task.id} ${designOf.id}`} task={designOf} ask={at.design ?? null} />
-            </Suspense>
-          ) : at.takes ? (
-            <TakesView title={at.takes.title} files={at.takes.files} />
-          ) : at.snippet ? (
-            <SnippetView snippet={at.snippet} task={task} />
-          ) : at.file ? (
-            <FileView key={`${at.file.taskId} ${at.file.path}`} file={at.file} />
-          ) : (
-            <FilesTab key={task.id} task={task} />
-          )}
+          <div {...counted} className="contents">
+            {at.tab === "changes" ? (
+              <ChangesTab key={task.id} task={task} />
+            ) : at.tab === "site" ? (
+              <SiteTab key={task.id} task={task} />
+            ) : at.tab === "design" ? (
+              <Suspense fallback={<p className="p-4 text-[13px] text-muted">Opening…</p>}>
+                <DesignTab key={`${task.id} ${designOf.id}`} task={designOf} ask={at.design ?? null} />
+              </Suspense>
+            ) : at.takes ? (
+              <TakesView title={at.takes.title} files={at.takes.files} />
+            ) : at.snippet ? (
+              <SnippetView snippet={at.snippet} task={task} />
+            ) : at.file ? (
+              <FileView key={`${at.file.taskId} ${at.file.path}`} file={at.file} />
+            ) : (
+              <FilesTab key={task.id} task={task} />
+            )}
+          </div>
         </StudioContext.Provider>
         {full && added > 0 && (
           <div role="status" className="absolute bottom-16 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 rounded-lg border border-line bg-panel pl-3.5 pr-2 py-1.5 text-[13px]" style={{ boxShadow: "var(--c-shadow)" }}>

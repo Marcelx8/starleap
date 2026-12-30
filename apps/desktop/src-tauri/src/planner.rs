@@ -1846,6 +1846,7 @@ pub async fn screen_plan(
     }
     // Their yes to this task is their go-ahead after an earlier stop.
     hands::resume();
+    crate::usage::used(&app, crate::usage::Part::Screen);
     // The notice about that stop has nothing left to offer.
     let _ = app.emit("screen-going-on", ());
     let out = {

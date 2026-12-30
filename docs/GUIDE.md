@@ -942,7 +942,13 @@ Open it with **Ctrl+,** or **Settings** at the bottom of the session list. The s
 - **Pictures:** picture size, and reading the text in pictures.
 - **Screen:** what the main session may see and do in your other apps. Each switch waits for the one it depends on.
 - **Phone:** the phone page, the phones that are connected, and how much asks first. See **Your phone**.
-- **About:** which build this is, and the folder with your tasks and logs.
+- **About:** which build this is, the folder with your tasks and logs, and what you use.
+
+**What you use.** **Settings > About > Count what you use** keeps a number a day for each part of {app}: how often you opened it, and how often you did something with it. That shows which parts earn their place. It's on by default.
+
+- **What's kept:** only the part, the day and the two numbers, for 90 days, in `usage.json` in your tasks and logs folder. No names, messages, files, window titles or sites, and {app} never sends it anywhere.
+- **What counts as used:** sending a message, starting a run, a read or an action on your screen, a click inside what's open in the Studio. Something a session opens for you doesn't count until you use it. Hold the mouse on a name in the table to see its rule.
+- **Clear the counts** deletes them all. Turn the switch off and nothing new is counted; what's there stays until you clear it.
 
 **Colour themes.** **Settings > General > Colour theme** has six, each in a dark and a light version:
 

@@ -37,6 +37,7 @@ import { hasMod, isMac, shortcut } from "../platform";
 import { APP } from "../name";
 
 const PhoneSection = lazy(() => import("./PhoneSettings"));
+const UsageSettings = lazy(() => import("./UsageSettings"));
 
 const STYLES = [
   { value: "brief", label: "Brief", hint: "A few sentences or a short list. No preamble, no recap." },
@@ -470,6 +471,9 @@ export function SettingsDialog({
                   <Row label="Tasks and logs" hint={`The folder ${APP} keeps them in.`} wide>
                     {(ids) => <output {...ids} className="block font-mono text-[12.5px] text-muted break-all select-text">{info?.dataDir ?? "Checking"}</output>}
                   </Row>
+                  <Suspense>
+                    <UsageSettings on={s.countUse ?? true} onChange={(countUse) => set({ countUse })} />
+                  </Suspense>
                 </Group>
               )}
             </>

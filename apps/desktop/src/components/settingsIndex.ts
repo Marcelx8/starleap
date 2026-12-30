@@ -26,7 +26,7 @@ export const SECTIONS: { id: SectionId; title: string; about: string }[] = [
   { id: "pictures", title: "Pictures", about: "Pasted and captured pictures are made smaller before they're sent, because their size decides what they cost." },
   { id: "screen", title: "Screen", about: "What the main session may see and do in the windows of your other apps." },
   { id: "phone", title: "Phone", about: `${APP} on your phone, over a private network of your own devices.` },
-  { id: "about", title: "About", about: "This build, and where it keeps things." },
+  { id: "about", title: "About", about: "This build, where it keeps things, and what you use." },
 ];
 
 /** `label` is the name on screen; `words` are other things someone might type to find it. */
@@ -100,6 +100,9 @@ export const SETTINGS: { section: SectionId; label: string; words?: string }[] =
 
   { section: "about", label: "Build", words: "version commit" },
   { section: "about", label: "Tasks and logs", words: "data folder files path" },
+  { section: "about", label: "Count what you use", words: "usage statistics privacy tracking" },
+  { section: "about", label: "What you used", words: "usage statistics opened parts" },
+  { section: "about", label: "Clear the counts", words: "usage reset delete privacy" },
 ];
 
 /** What gets the keyboard when search goes to a setting: the choice that's picked, or else its first control. */
